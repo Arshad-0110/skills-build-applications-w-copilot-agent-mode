@@ -6,7 +6,9 @@
   "type": "commonjs",
   "scripts": {
     "dev": "tsc -p tsconfig.json && node dist/server.js",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "seed": "tsc -p tsconfig.json && node dist/scripts/seed.js"
   },
   "dependencies": {
     "cors": "^2.8.0",

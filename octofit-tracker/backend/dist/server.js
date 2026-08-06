@@ -6,14 +6,67 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 const dotenv_1 = __importDefault(require("dotenv"));
+const database_1 = require("./config/database");
+const models_1 = require("./models");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const port = Number(process.env.PORT || 8000);
+const apiBaseUrl = process.env.CODESPACE_NAME
+    ? `https://${process.env.CODESPACE_NAME}-8000.app.github.dev`
+    : process.env.API_URL || `http://localhost:${port}`;
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
 app.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
+    res.json({ status: 'ok', apiUrl: apiBaseUrl });
 });
-app.listen(port, () => {
-    console.log(`Backend listening on port ${port}`);
+app.get('/api/users/', async (_req, res) => {
+    const users = await models_1.User.find({}).lean();
+    res.json(users);
+});
+app.post('/api/users/', async (req, res) => {
+    const user = await models_1.User.create(req.body);
+    res.status(201).json(user);
+});
+app.get('/api/teams/', async (_req, res) => {
+    const teams = await models_1.Team.find({}).lean();
+    res.json(teams);
+});
+app.post('/api/teams/', async (req, res) => {
+    const team = await models_1.Team.create(req.body);
+    res.status(201).json(team);
+});
+app.get('/api/activities/', async (_req, res) => {
+    const activities = await models_1.Activity.find({}).lean();
+    res.json(activities);
+});
+app.post('/api/activities/', async (req, res) => {
+    const activity = await models_1.Activity.create(req.body);
+    res.status(201).json(activity);
+});
+app.get('/api/leaderboard/', async (_req, res) => {
+    const leaderboard = await models_1.LeaderboardEntry.find({}).sort({ score: -1 }).lean();
+    res.json(leaderboard);
+});
+app.post('/api/leaderboard/', async (req, res) => {
+    const entry = await models_1.LeaderboardEntry.create(req.body);
+    res.status(201).json(entry);
+});
+app.get('/api/workouts/', async (_req, res) => {
+    const workouts = await models_1.Workout.find({}).lean();
+    res.json(workouts);
+});
+app.post('/api/workouts/', async (req, res) => {
+    const workout = await models_1.Workout.create(req.body);
+    res.status(201).json(workout);
+});
+async function startServer() {
+    await (0, database_1.connectDB)();
+    app.listen(port, () => {
+        console.log(`Backend listening on port ${port}`);
+        console.log(`API base URL: ${apiBaseUrl}`);
+    });
+}
+startServer().catch((error) => {
+    console.error('Failed to start server:', error);
+    process.exit(1);
 });
