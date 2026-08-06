@@ -8,7 +8,8 @@ const getBaseUrl = () => {
 };
 
 const normalizeResponse = async <T>(endpoint: string): Promise<T[]> => {
-  const response = await fetch(`${getBaseUrl()}${endpoint}`);
+  const baseUrl = getBaseUrl();
+  const response = await fetch(`${baseUrl}${endpoint}`);
   if (!response.ok) {
     throw new Error(`Request failed with status ${response.status}`);
   }
@@ -19,12 +20,11 @@ const normalizeResponse = async <T>(endpoint: string): Promise<T[]> => {
     return payload as T[];
   }
 
-  if (payload && Array.isArray(payload.results)) {
-    return payload.results as T[];
-  }
-
-  if (payload && Array.isArray(payload.items)) {
-    return payload.items as T[];
+  if (payload && typeof payload === 'object') {
+    const candidate = (payload as Record<string, unknown>).results ?? (payload as Record<string, unknown>).items ?? (payload as Record<string, unknown>).data;
+    if (Array.isArray(candidate)) {
+      return candidate as T[];
+    }
   }
 
   return [];
