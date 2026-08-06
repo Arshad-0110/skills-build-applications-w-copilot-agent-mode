@@ -8,8 +8,9 @@ dotenv.config();
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
-const apiBaseUrl = process.env.CODESPACE_NAME
-  ? `https://${process.env.CODESPACE_NAME}-8000.app.github.dev`
+const codespaceName = process.env.CODESPACE_NAME?.trim();
+const apiBaseUrl = codespaceName
+  ? `https://${codespaceName}-8000.app.github.dev`
   : process.env.API_URL || `http://localhost:${port}`;
 
 app.use(cors());

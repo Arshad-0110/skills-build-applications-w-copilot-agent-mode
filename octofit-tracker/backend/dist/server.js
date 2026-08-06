@@ -11,8 +11,9 @@ const models_1 = require("./models");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const port = Number(process.env.PORT || 8000);
-const apiBaseUrl = process.env.CODESPACE_NAME
-    ? `https://${process.env.CODESPACE_NAME}-8000.app.github.dev`
+const codespaceName = process.env.CODESPACE_NAME?.trim();
+const apiBaseUrl = codespaceName
+    ? `https://${codespaceName}-8000.app.github.dev`
     : process.env.API_URL || `http://localhost:${port}`;
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
